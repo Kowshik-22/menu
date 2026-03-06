@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIT-AP Mess · March 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ╔══════════════════════════════════════════════╗
+   ║  DESIGN TOKENS                               ║
+   ╚══════════════════════════════════════════════╝ */
+:root {
+  --bg:       #080C18;
+  --bg2:      #0D1220;
+  --bg3:      #111827;
+  --card:     #0F1626;
+  --border:   #1C2640;
+  --border2:  #243050;
+
+  --txt:      #E8EEF8;
+  --txt2:     #8A97B4;
+  --txt3:     #4D5F84;
+
+  --saf:      #FF7A2F;   /* saffron-orange  */
+  --saf2:     #FFB347;   /* amber           */
+  --saf-glow: rgba(255,122,47,.18);
+  --saf-dim:  rgba(255,122,47,.08);
+
+  --nv:       #FF4D6D;
+  --nv-bg:    rgba(255,77,109,.1);
+
+  --b1: #F59E0B;  /* breakfast amber  */
+  --b2: #34D399;  /* lunch  green     */
+  --b3: #38BDF8;  /* snacks sky       */
+  --b4: #A78BFA;  /* dinner violet    */
+
+  --r: 14px;
+  --r2: 20px;
+  --sh: 0 4px 24px rgba(0,0,0,.4);
+  --sh2: 0 12px 48px rgba(0,0,0,.6);
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  BASE                                        ║
+   ╚══════════════════════════════════════════════╝ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* subtle grid pattern */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(255,122,47,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,122,47,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* radial glow top-right */
+body::after {
+  content:'';
+  position:fixed; top:-200px; right:-200px;
+  width:600px; height:600px;
+  background: radial-gradient(circle, rgba(255,122,47,.12) 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:8px; }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  HEADER                                      ║
+   ╚══════════════════════════════════════════════╝ */
+header {
+  position:sticky; top:0; z-index:100;
+  background: rgba(8,12,24,.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.hdr {
+  max-width:1320px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 28px; gap:16px;
+}
+.logo {
+  display:flex; align-items:center; gap:12px;
+}
+.logo-icon {
+  width:42px; height:42px; border-radius:12px;
+  background: linear-gradient(135deg, var(--saf), var(--saf2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  box-shadow: 0 4px 16px var(--saf-glow);
+}
+.logo-text span {
+  display:block;
+  font-family:'Syne', sans-serif;
+  font-size:17px; font-weight:800;
+  color:var(--txt); letter-spacing:-.3px;
+}
+.logo-text small {
+  font-size:10px; font-weight:600;
+  letter-spacing:1.8px; text-transform:uppercase;
+  color:var(--txt3);
+}
+.hdr-right { display:flex; gap:8px; align-items:center; }
+
+.btn {
+  display:flex; align-items:center; gap:6px;
+  padding:9px 16px; border-radius:10px;
+  border:1.5px solid var(--border2);
+  background:transparent; cursor:pointer;
+  font-family:'Manrope', sans-serif;
+  font-size:12px; font-weight:700;
+  color:var(--txt2); letter-spacing:.3px;
+  transition:all .2s; white-space:nowrap;
+}
+.btn:hover { border-color:var(--saf); color:var(--saf); background:var(--saf-dim); }
+.btn.primary {
+  background: linear-gradient(135deg, #C45E1A, var(--saf));
+  border:none; color:#fff;
+  box-shadow: 0 4px 14px var(--saf-glow);
+}
+.btn.primary:hover { transform:translateY(-1px); box-shadow:0 8px 24px var(--saf-glow); }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  LIVE BANNER                                 ║
+   ╚══════════════════════════════════════════════╝ */
+.banner {
+  background: linear-gradient(90deg, #0a2e1a 0%, #083d1e 50%, #0a2e1a 100%);
+  border-bottom: 1px solid rgba(52,211,153,.12);
+  padding:10px 24px;
+  display:flex; align-items:center; justify-content:center;
+  gap:10px; flex-wrap:wrap; position:relative; z-index:1;
+}
+.banner.idle {
+  background:linear-gradient(90deg,#1a1008,#261808,#1a1008);
+  border-bottom-color:rgba(245,158,11,.1);
+}
+.pdot {
+  width:7px; height:7px; border-radius:50%;
+  background:#34D399; flex-shrink:0;
+  box-shadow:0 0 8px #34D399;
+  animation:pdot 1.8s ease-in-out infinite;
+}
+.banner.idle .pdot { background:var(--saf2); box-shadow:0 0 8px var(--saf2); animation:none; opacity:.7; }
+@keyframes pdot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.2;transform:scale(.5)} }
+.blbl { font-size:13px; font-weight:700; color:var(--txt); }
+.bchip {
+  background:rgba(255,255,255,.08);
+  color:var(--txt2); font-size:11px; font-weight:700;
+  padding:3px 12px; border-radius:20px;
+  letter-spacing:.4px;
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  PAGE WRAPPER                                ║
+   ╚══════════════════════════════════════════════╝ */
+.page { max-width:1320px; margin:0 auto; padding:32px 28px 60px; position:relative; z-index:1; }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  TOP ROW                                     ║
+   ╚══════════════════════════════════════════════╝ */
+.top-row {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-bottom:32px; gap:20px; flex-wrap:wrap;
+}
+
+/* date block */
+.date-block { display:flex; align-items:center; gap:16px; }
+.date-num-box {
+  background: linear-gradient(135deg, var(--saf), var(--saf2));
+  border-radius:16px; padding:10px 16px; text-align:center;
+  box-shadow: 0 8px 28px var(--saf-glow);
+  min-width:72px; flex-shrink:0;
+}
+.date-num-box .num {
+  font-family:'Syne', sans-serif;
+  font-size:46px; font-weight:800; color:#fff; line-height:1;
+}
+.date-num-box .day-abbr {
+  font-size:10px; font-weight:700;
+  letter-spacing:2.5px; text-transform:uppercase;
+  color:rgba(255,255,255,.75); margin-top:2px;
+}
+.date-info .full-date {
+  font-family:'Syne', sans-serif;
+  font-size:24px; font-weight:700; color:var(--txt);
+  letter-spacing:-.4px; line-height:1.2;
+}
+.date-info .sub {
+  font-size:12px; font-weight:600;
+  color:var(--txt3); margin-top:6px;
+  letter-spacing:.2px;
+}
+
+/* tabs */
+.tabs {
+  display:flex; gap:4px;
+  background:var(--bg2); border:1.5px solid var(--border);
+  border-radius:14px; padding:5px; flex-wrap:wrap;
+}
+.tab {
+  padding:9px 18px; border-radius:10px;
+  border:none; background:transparent; cursor:pointer;
+  font-family:'Manrope', sans-serif;
+  font-size:13px; font-weight:700;
+  color:var(--txt3); white-space:nowrap;
+  transition:all .2s;
+}
+.tab:hover { color:var(--txt); background:var(--bg3); }
+.tab.on {
+  background:var(--card); color:var(--saf);
+  box-shadow:var(--sh); border:1px solid var(--border2);
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  SECTION HEADER                              ║
+   ╚══════════════════════════════════════════════╝ */
+.sec-hdr { margin-bottom:24px; }
+.sec-hdr h2 {
+  font-family:'Syne', sans-serif;
+  font-size:28px; font-weight:800; color:var(--txt);
+  letter-spacing:-.5px;
+}
+.sec-hdr p { font-size:13px; font-weight:500; color:var(--txt3); margin-top:5px; }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  MEAL GRID                                   ║
+   ╚══════════════════════════════════════════════╝ */
+.meal-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+}
+@media(max-width:1100px){ .meal-grid{grid-template-columns:repeat(2,1fr)} }
+@media(max-width:560px){  .meal-grid{grid-template-columns:1fr} }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  MEAL CARD                                   ║
+   ╚══════════════════════════════════════════════╝ */
+.mc {
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:var(--r2);
+  overflow:hidden;
+  box-shadow:var(--sh);
+  transition:transform .28s cubic-bezier(.34,1.3,.64,1), box-shadow .28s, border-color .2s;
+  animation:up .44s both;
+}
+.mc:nth-child(1){ animation-delay:.05s }
+.mc:nth-child(2){ animation-delay:.12s }
+.mc:nth-child(3){ animation-delay:.19s }
+.mc:nth-child(4){ animation-delay:.26s }
+@keyframes up { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+
+.mc:hover { transform:translateY(-6px); box-shadow:var(--sh2); }
+.mc.active {
+  border-color:var(--saf);
+  box-shadow:0 0 0 3px var(--saf-glow), var(--sh2);
+}
+
+/* colored top edge */
+.mc-edge { height:3px; }
+.mc:nth-child(1) .mc-edge { background:var(--b1); box-shadow:0 0 12px var(--b1); }
+.mc:nth-child(2) .mc-edge { background:var(--b2); box-shadow:0 0 12px var(--b2); }
+.mc:nth-child(3) .mc-edge { background:var(--b3); box-shadow:0 0 12px var(--b3); }
+.mc:nth-child(4) .mc-edge { background:var(--b4); box-shadow:0 0 12px var(--b4); }
+
+.mc-head {
+  padding:18px 20px 14px;
+  display:flex; align-items:center; gap:14px;
+  border-bottom:1px solid var(--border);
+}
+.mc-icon {
+  width:48px; height:48px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.mc:nth-child(1) .mc-icon { background:rgba(245,158,11,.12); }
+.mc:nth-child(2) .mc-icon { background:rgba(52,211,153,.1); }
+.mc:nth-child(3) .mc-icon { background:rgba(56,189,248,.1); }
+.mc:nth-child(4) .mc-icon { background:rgba(167,139,250,.1); }
+
+.mc-title {
+  font-family:'Syne', sans-serif;
+  font-size:17px; font-weight:700; color:var(--txt);
+}
+.mc-time { font-size:11px; font-weight:600; color:var(--txt3); margin-top:2px; letter-spacing:.3px; }
+
+.live-badge {
+  margin-left:auto; flex-shrink:0;
+  background:linear-gradient(135deg,#C45E1A,var(--saf));
+  color:#fff; font-size:9px; font-weight:800;
+  letter-spacing:1.2px; padding:4px 11px; border-radius:20px;
+  text-transform:uppercase;
+  box-shadow:0 0 14px var(--saf-glow);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+
+.mc-body { padding:14px 20px 20px; }
+
+.item {
+  display:flex; align-items:flex-start; gap:9px;
+  padding:7px 10px; border-radius:9px;
+  transition:background .15s; margin-bottom:2px;
+}
+.item:hover { background:rgba(255,255,255,.04); }
+.idot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--border2); flex-shrink:0; margin-top:8px;
+}
+.itxt {
+  flex:1; font-size:13px; font-weight:500;
+  color:#AAB8D4; line-height:1.6;
+}
+.nv-pill {
+  flex-shrink:0;
+  font-size:9px; font-weight:800; letter-spacing:.8px;
+  background:var(--nv-bg); color:var(--nv);
+  padding:2px 9px; border-radius:20px;
+  border:1px solid rgba(255,77,109,.2);
+  margin-top:3px; text-transform:uppercase;
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  FULL-DAY GRID (2×2)                         ║
+   ╚══════════════════════════════════════════════╝ */
+.full-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+}
+@media(max-width:680px){ .full-grid{grid-template-columns:1fr} }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  WEEK VIEW                                   ║
+   ╚══════════════════════════════════════════════╝ */
+.week-list { display:flex; flex-direction:column; gap:10px; }
+
+.wc {
+  background:var(--card); border:1.5px solid var(--border);
+  border-radius:var(--r2); overflow:hidden; cursor:pointer;
+  transition:transform .22s, box-shadow .22s, border-color .2s;
+  animation:up .34s both;
+}
+.wc:hover { transform:translateY(-3px); box-shadow:var(--sh2); border-color:var(--border2); }
+.wc.today { border-color:var(--saf); box-shadow:0 0 0 2px var(--saf-glow); }
+
+.wc-inner {
+  display:flex; align-items:center; gap:16px;
+  padding:16px 20px;
+}
+.wdate {
+  width:58px; height:58px; flex-shrink:0;
+  border-radius:14px; border:1.5px solid var(--border2);
+  background:var(--bg2);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.wc.today .wdate {
+  background:linear-gradient(135deg,var(--saf),var(--saf2));
+  border-color:transparent;
+  box-shadow:0 4px 16px var(--saf-glow);
+}
+.wday-abbr { font-size:9px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--txt3); }
+.wc.today .wday-abbr { color:rgba(255,255,255,.7); }
+.wday-num {
+  font-family:'Syne', sans-serif;
+  font-size:26px; font-weight:800; color:var(--txt); line-height:1;
+}
+.wc.today .wday-num { color:#fff; }
+
+.winfo { flex:1; min-width:0; }
+.winfo-top {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.winfo-top h3 { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--txt); }
+.today-chip {
+  font-size:9px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+  background:var(--saf); color:#fff;
+  padding:2px 9px; border-radius:20px;
+}
+.wpills { display:flex; flex-wrap:wrap; gap:5px; }
+.wpill {
+  font-size:11px; font-weight:600; color:var(--txt3);
+  background:var(--bg2); border:1px solid var(--border);
+  padding:3px 10px; border-radius:20px;
+  max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.warrow { color:var(--txt3); font-size:18px; flex-shrink:0; margin-left:auto; transition:transform .2s, color .2s; }
+.wc:hover .warrow { transform:translateX(4px); color:var(--saf); }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  ADMIN                                       ║
+   ╚══════════════════════════════════════════════╝ */
+.admin-wrap {
+  background:var(--card); border:1.5px solid var(--border);
+  border-radius:var(--r2); padding:36px;
+  box-shadow:var(--sh2); max-width:720px;
+}
+.admin-wrap h2 {
+  font-family:'Syne',sans-serif;
+  font-size:24px; font-weight:800; color:var(--txt); margin-bottom:6px;
+}
+.admin-wrap .sub { font-size:13px; color:var(--txt3); margin-bottom:28px; }
+.dropz {
+  border:2px dashed var(--saf); border-radius:var(--r);
+  padding:44px 24px; text-align:center; cursor:pointer;
+  background:var(--saf-dim); transition:background .2s;
+  margin-bottom:20px;
+}
+.dropz:hover { background:rgba(255,122,47,.12); }
+.dropz .di { font-size:40px; margin-bottom:10px; }
+.dropz h3 { font-size:16px; font-weight:700; color:var(--txt); margin-bottom:4px; }
+.dropz p { font-size:12px; color:var(--txt3); }
+.adm-btns { display:flex; gap:10px; flex-wrap:wrap; }
+.gbtn {
+  background:linear-gradient(135deg,#C45E1A,var(--saf));
+  color:#fff; border:none; border-radius:var(--r);
+  padding:12px 26px; cursor:pointer;
+  font-family:'Manrope',sans-serif; font-size:14px; font-weight:700;
+  box-shadow:0 4px 14px var(--saf-glow);
+  transition:transform .15s, box-shadow .15s;
+}
+.gbtn:hover { transform:translateY(-2px); box-shadow:0 8px 28px var(--saf-glow); }
+.gbtn.g {
+  background:linear-gradient(135deg,#064e2b,#059652);
+  box-shadow:0 4px 14px rgba(5,150,82,.25);
+}
+.gbtn.g:hover { box-shadow:0 8px 28px rgba(5,150,82,.35); }
+
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:28px; }
+@media(max-width:480px){ .stats{grid-template-columns:1fr 1fr} }
+.stat {
+  background:var(--bg2); border:1.5px solid var(--border);
+  border-radius:var(--r); padding:18px; text-align:center;
+}
+.stat .n {
+  font-family:'Syne',sans-serif;
+  font-size:30px; font-weight:800; color:var(--saf);
+}
+.stat .l { font-size:10px; font-weight:700; color:var(--txt3); letter-spacing:.8px; text-transform:uppercase; margin-top:2px; }
+
+.rules {
+  margin-top:28px; background:var(--bg2); border:1.5px solid var(--border);
+  border-radius:var(--r); padding:20px 24px;
+}
+.rules h4 {
+  font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--txt); margin-bottom:14px;
+}
+.rules li {
+  font-size:12.5px; color:var(--txt2); font-weight:500;
+  line-height:2; list-style:none; padding-left:16px; position:relative;
+}
+.rules li::before { content:'·'; position:absolute; left:0; color:var(--saf); font-size:20px; line-height:1.3; }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  DIVIDER                                     ║
+   ╚══════════════════════════════════════════════╝ */
+.div {
+  display:flex; align-items:center; gap:14px; margin-bottom:20px;
+}
+.div::before,.div::after { content:''; flex:1; height:1px; background:var(--border); }
+.div span {
+  font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--txt3); white-space:nowrap;
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  TOAST                                       ║
+   ╚══════════════════════════════════════════════╝ */
+.toast {
+  position:fixed; bottom:24px; right:24px;
+  background:var(--bg3); border:1.5px solid var(--border2);
+  color:var(--txt); padding:13px 20px;
+  border-radius:var(--r); font-size:13px; font-weight:600;
+  box-shadow:var(--sh2); z-index:2000;
+  transform:translateY(80px); opacity:0;
+  transition:transform .32s cubic-bezier(.34,1.56,.64,1), opacity .32s;
+  max-width:300px;
+}
+.toast.on { transform:translateY(0); opacity:1; }
+
+/* ╔══════════════════════════════════════════════╗
+   ║  FOOTER  (minimal credit only)               ║
+   ╚══════════════════════════════════════════════╝ */
+footer {
+  position:relative; z-index:1;
+  border-top:1px solid var(--border);
+  padding:28px 28px;
+  display:flex; align-items:center; justify-content:center;
+  gap:10px;
+}
+footer .credit {
+  display:flex; align-items:center; gap:10px;
+  color:var(--txt3);
+}
+footer .credit span {
+  font-size:11px; font-weight:600;
+  letter-spacing:1.5px; text-transform:uppercase;
+}
+footer .credit .name {
+  font-family:'Syne',sans-serif;
+  font-size:16px; font-weight:800;
+  color:var(--saf); letter-spacing:-.2px;
+  text-transform:none;
+}
+footer .dot {
+  width:3px; height:3px; border-radius:50%;
+  background:var(--txt3);
+}
+
+/* ╔══════════════════════════════════════════════╗
+   ║  RESPONSIVE                                  ║
+   ╚══════════════════════════════════════════════╝ */
+@media(max-width:900px){
+  .hdr { padding:14px 18px; }
+  .page { padding:24px 18px 48px; }
+  .top-row { flex-direction:column; align-items:flex-start; }
+}
+@media(max-width:580px){
+  .logo-text span { font-size:15px; }
+  .logo-text small { display:none; }
+  .btn span { display:none; }
+  .date-info .full-date { font-size:19px; }
+  .tabs { gap:3px; padding:4px; }
+  .tab { font-size:12px; padding:8px 12px; }
+  .sec-hdr h2 { font-size:22px; }
+  footer { padding:22px 18px; }
+}
+@media(max-width:400px){
+  .tab em { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-icon">🍛</div>
+      <div class="logo-text">
+        <span>VIT-AP Mess Menu</span>
+        <small>Amaravati Campus · March 2026</small>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="btn" onclick="goAdmin()">⚙ <span>Admin</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- LIVE BANNER -->
+<div class="banner" id="banner">
+  <div class="pdot"></div>
+  <span class="blbl" id="blbl">Loading…</span>
+  <span class="bchip" id="bchip"></span>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- TOP ROW -->
+  <div class="top-row">
+    <div class="date-block">
+      <div class="date-num-box">
+        <div class="num"  id="dNum">—</div>
+        <div class="day-abbr" id="dAbbr">—</div>
+      </div>
+      <div class="date-info">
+        <div class="full-date" id="dFull">Loading…</div>
+        <div class="sub" id="dSub">VIT-AP University Hostel</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-k="today"    onclick="go('today',this)"   >📅 <em>Today</em></button>
+      <button class="tab"    data-k="tomorrow" onclick="go('tomorrow',this)">🌅 <em>Tomorrow</em></button>
+      <button class="tab"    data-k="fullday"  onclick="go('fullday',this)" >🗓 <em>Full Day</em></button>
+      <button class="tab"    data-k="week"     onclick="go('week',this)"    >📆 <em>Week</em></button>
+    </nav>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content"></div>
+
+</div>
+
+<!-- FOOTER — minimal credit -->
+<footer>
+  <div class="credit">
+    <span>Crafted by</span>
+    <div class="dot"></div>
+    <span class="name">Kowshik</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   MENU DATA  —  VIT-AP Hostel, March 2026
+═══════════════════════════════════════════════════ */
+const M={1:{day:"Sun",breakfast:["Gobi Paratha (2 Pcs)","Vegetable Rava Upma","Thick Curd","Mango Pickle","Groundnut Chutney, Ghee + Podi","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Egg Burji"],lunch:["Onions & Lemon Salad","Roti","Chicken Dum Biryani (NV) / Paneer Dum Veg Biryani","White Rice","Chicken Gravy (NV) / Hyderabadi Mirchi Ka Salan","Onion Raitha","Punjabi Dal Fry","Rasam","Fryums (Golden Fingers)","Lemon Water with Sabja Seeds","Gongura Fresh Chutney","Cup Icecream"],snacks:["Pani Poori (7 pcs)","Onions","Tea, Coffee Powder, Milk"],dinner:["Carrot and Cucumber Salad","Roti","White Rice","Set Dosa, Groundnut Chutney","Dal Makhani","Cabbage Peas Poriyal","Thick Curd","Sambar","Papaya Fruit","Mango Pickle","Milk, Coffee Powder"]},2:{day:"Mon",breakfast:["Chole Bhature (2 Pcs)","Uggani","Coconut Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Boiled Egg","Omlet"],lunch:["Beetroot & Cucumber Salad","Phulka","Tomato Rice","White Rice","Pesara Punugulu Curry","Ladies Finger Fry with Ground Nuts","Dal Fry","Sambar","Rava Vadiyalu","Lassi","Tomato Chutney, Ghee + Podi","Sweet Bhoondi"],snacks:["Aloo Samosa (1 Big Pc), Imli Chutney","Lemon Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Phulka","Jeera Rice","White Rice","Paneer Bhurji / Dhaba Style Chicken Curry (NV)","Veg Kurma","Dal Tadka","Thick Curd","Gongura Pickle","Banana Fruit","Milk, Coffee Powder"]},3:{day:"Tue",breakfast:["Methu Vada (2 Pcs)","Carrot Idly","Coconut Chutney","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Masala Omlet","Sprouts (One Cup)"],lunch:["Carrot and Cucumber Salad","Chapathi","Bisibele Bath","White Rice","Carrot Beans Poriyal","Thotakura Pappu","Rasam","Rajma Masala","Curd Vada","Lemon Water with Sabja Seeds","Potato Chips","Dosakaya Chutney, Ghee + Podi"],snacks:["Masala Puri (Bangalore Style)","Ginger Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Chapathi","White Rice","Veg Biryani","Aloo Mutter Curry","Sambar","Thick Curd","Tomato Pickle","Pineapple Fruit","Milk, Coffee Powder"]},4:{day:"Wed",breakfast:["Masala Roast Dosa (2 pcs)","Poha","Coconut Chutney","Tomato Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Onions Salad","Roti","Bhagara Rice","White Rice","Andhra Style Chicken Curry (NV) / Panneer Butter Masala","Mango Dal","Tomato Rasam","Aloo Green Peas Poriyal","Butter Milk","Fryums (Golden Fingers)","Vankaya Chutney, Ghee + Podi","Jilebi"],snacks:["Dry Maggi","Sauce","Tea, Coffee Powder, Milk"],dinner:["Cucumber Salad","Chapathi","White Rice","Tomato Bath, Coconut Chutney","Tendli Tawa Fry","Snake Gourd Carrot Poriyal","Sambar","Thick Curd","Mango Pickle","Muskmelon Fruit","Milk, Coffee Powder"]},5:{day:"Thu",breakfast:["Poori (3 Pcs)","Black Chana Masala","Shavige Bath","Peanut Chutney","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Boiled Channa with Tomato & Onions","Phulka","Soya Chunks Dum Biryani","White Rice","Veg Do Pyaza","Palak Dal","Sambar","Fryums (Triangle)","Lemon Water with Sabja Seeds","Beerakaya Chutney","Ghee + Podi","Boondi Raitha"],snacks:["Poha Cutlet","Tomato Sauce","Masala Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Roti","Ragi Idly, Groundnut Chutney","White Rice","Arbi ka Gravy (Chama Dumpa)","Carrot Beans Poriyal","Rasam","Thick Curd","Gongura Pickle","Watermelon Fruit","Milk, Coffee Powder"]},6:{day:"Fri",breakfast:["Oats Masoor Dal Chilla","Khara Bath","Roasted Peanut Chutney","Tomato Onion Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlet","Sprouts (One Cup)"],lunch:["Carrot Salad","Chapathi","Tomato Rice","White Rice","Mixed Veg Poriyal","Gutti Vankaya Curry","Methi ki Dal","Sambar","Lassi","Fryums (Onion Rings)","Coriander Chutney, Ghee + Podi","Semiya Payasam"],snacks:["Papdi Chaat","Tea, Coffee Powder, Milk"],dinner:["Onions Salad","Methi Roti (2 Pcs)","White Rice","Andhra Style Chicken Fry (NV) / Kadai Paneer Curry","Pesara Pappu","Tomato Rasam","Thick Curd","Tomato Pickle","Orange Fruit","Milk, Coffee Powder"]},7:{day:"Sat",breakfast:["Onion & Carrot Uttappam (2 pcs)","Coconut Chutney","Pav Bhaji","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Cucumber Salad","Chapathi","White Rice","Chola Curry","Andhra Style Muddha Pappu + Avakaya","Crispy Arbi Fry","Bachala Kura Pulusu","Ghee + Podi","Curd Rice","Papad"],snacks:["Sambar Vada (2 Pcs)","Ginger Tea, Coffee Powder, Milk"],dinner:["Chopped Cabbage and Carrot","Chapathi","Gobhi Manchurian, Fried Rice","White Rice","Soya Chunks Curry","Thick Curd","Sambar","Fruit Custard","Red Chilli Pickle","Milk, Coffee Powder"]},8:{day:"Sun",breakfast:["Aloo Paratha (2 Pcs)","Pongal","Thick Curd","Mango Pickle","Groundnut Chutney","Ghee + Podi","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Onions & Lemon Salad","Phulka","Chicken Dum Biryani (NV) / Paneer Dum Veg Biryani","White Rice","Chicken Gravy (NV) / Hyderabadi Mirchi Ka Salan","Onion Raitha","Punjabi Dal Fry","Rasam","Fryums (Golden Fingers)","Lemon Water with Sabja Seeds","Gongura Fresh Chutney","Cup Icecream"],snacks:["Dahi Poori (7 pcs)","Badam Milk, Coffee Powder, Milk"],dinner:["Carrot and Beetroot Salad","Phulka","Set Dosa, Groundnut Chutney","White Rice","Thick Curd","Sambar","Cabbage Deep Fry","Red Lentil Dal","Papaya Fruit","Mango Pickle","Milk, Coffee Powder"]},9:{day:"Mon",breakfast:["Chole Bhature (2 Pcs)","Vangi Bath","Coconut Chutney","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlet","Sprouts (One Cup)"],lunch:["Beetroot and Cucumber Salad","Roti","Tomato Rice","White Rice","Pesara Punugulu Curry","Veg Jalfrezi (Dry)","Dal Fry","Sambar","Rava Vadiyalu","Lassi","Dondakaya Chutney, Ghee + Podi","Bread Halwa"],snacks:["Vada Pav (2 Pcs)","Mint Chutney","Masala Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Roti","Bhagara Rice","White Rice","Methi Malai Paneer / Butter Garlic Chicken Dry (NV)","Tomato Pappu","Rasam","Thick Curd","Banana Fruit","Red Chilli Pickle","Milk, Coffee Powder"]},10:{day:"Tue",breakfast:["Raagi Dosa","Vegetable Rava Upma","Coconut Chutney","Sambar","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)"],lunch:["Carrot & Cucumber Salad","Roti","Bisibele Bath","White Rice","Potato Chips","Rajma Masala","Chukka Kura Pappu","Rasam","Dahi Vada","Lemon Water with Sabja Seeds","Beerakaya Chutney, Ghee + Podi"],snacks:["Veg Puff","Tomato Sauce","Masala Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Phulka","Veg Noodles, Tomato Sauce","White Rice","Egg Bhujji Curry (NV)","Aloo Mutter Curry, Tomato Rasam","Sambar","Thick Curd","Tomato Pickle","Pineapple Fruit","Milk, Coffee Powder"]},11:{day:"Wed",breakfast:["Poori (3 Pcs)","Sewaiyan Bath","Besan Mix Veg Chutney","Dal Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Onions & Lemon Salad","Phulka","Bhagara Rice","White Rice","Chicken 65 Deep Fry (NV) / Methi Paneer Chaman","Green Beans Poriyal With Peanuts & Sesame","Tarka Daal","Beetroot Tomato Rasam","Butter Milk","Triangle Fryums","Vankaya Chutney, Ghee + Podi","Gulab Jamun"],snacks:["Rava Bonda (2 Pcs)","Groundnut Chutney","Lemon Tea, Coffee Powder, Milk"],dinner:["Carrot Salad","Chapathi","White Rice","Veg Khichdi, Palli Chutney","Ridge Guard Tawa Fry","Gobi Mutter Curry","Sambar","Thick Curd","Mango Pickle","Muskmelon Fruit","Milk, Coffee Powder"]},12:{day:"Thu",breakfast:["Idli, Vada","Poha","Coconut Chutney","Onion Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlette","Sprouts (One Cup)"],lunch:["Cucumber Salad","Chapathi","Mix Veg Pulav","White Rice","Mealmaker Curry","Beetroot Chenna Poriyal","Menthi Kura Pappu","Kadi Pakoda (2 Pcs)","Lemon Water with Sabja Seeds","Papad","Dosakaya Chutney, Ghee+Podi"],snacks:["Corn Vada","Sauce","Ginger Tea, Coffee Powder, Milk"],dinner:["Beetroot Salad","Phulka","Sooji Upma, Groundnut Chutney","White Rice","Yam ka Gravy (Kanda Dumpa)","Soya Bean Kheema","Pesara Pappu","Thick Curd","Red Chilli Pickle","Watermelon Fruit","Milk, Coffee Powder"]},13:{day:"Fri",breakfast:["Onion & Carrot Uttappam (2 pcs)","Pav Bhaji","Peanut Chutney","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Boiled Egg"],lunch:["Carrot Salad","Roti","Pulihora","White Rice","Mixed Vegetable Poriyal","Gutti Vankaya Curry","Mango Dal","Tomato Rasam","Lassi","Fryums (Onion Rings)","Coriander Chutney, Ghee + Podi","Badusha"],snacks:["Palak Pakoda","Mint Sauce","Masala Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Lacha Paratha (2 Pcs)","White Rice","Chetinad Chicken Curry (NV) / Paneer Pepper Masala","Pesara Pappu","Beetroot Tomato Rasam","Thick Curd","Mango Pickle","Orange Fruit","Milk, Coffee Powder"]},14:{day:"Sat",breakfast:["Onion Tomato Atta Dosa (2 pcs)","Vegetable Kitchidi","Coconut Chutney","Khaara Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Boiled Channa with Tomato & Onions","Chapathi","White Rice","Chola Curry","Andhra Style Muddha Pappu + Avakaya","Crispy Yam Fry","Bachala Kura Pulusu","Ghee + Podi","Curd Rice","Papad"],snacks:["Aloo Samosa (1 Big Pc)","Imli Chutney, Salted Chilli","Ilaichi Tea, Coffee Powder, Milk"],dinner:["Chopped Cabbage and Carrot","Chapathi","Green Peas Mushroom Pulao","White Rice","Veg Kofta","Thick Curd","Dal Maharani","Rasam","Red Chilli Pickle","Fruit Custard","Milk, Coffee Powder"]},15:{day:"Sun",breakfast:["Gobi Paratha (2 Pcs)","Vegetable Rava Upma","Thick Curd","Mango Pickle","Groundnut Chutney, Ghee + Podi","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Egg Burji"],lunch:["Onions & Lemon Salad","Roti","Ulavacharu + Veg Dum Biryani","White Rice","Chicken Gravy (NV) / Hyderabadi Mirchi Ka Salan","Onion Raitha","Punjabi Dal Fry","Rasam","Fryums (Golden Fingers)","Lemon Water with Sabja Seeds","Gongura Fresh Chutney","Cup Icecream"],snacks:["Pani Poori (7 pcs)","Onions","Tea, Coffee Powder, Milk"],dinner:["Carrot and Cucumber Salad","Roti","White Rice","Set Dosa, Groundnut Chutney","Dal Makhani","Cabbage Peas Poriyal","Thick Curd","Sambar","Papaya Fruit","Mango Pickle","Milk, Coffee Powder"]},16:{day:"Mon",breakfast:["Chole Bhature (2 Pcs)","Uggani","Coconut Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Boiled Egg","Omlet"],lunch:["Beetroot & Cucumber Salad","Phulka","Tomato Rice","White Rice","Pesara Punugulu Curry","Ladies Finger Fry with Ground Nuts","Dal Fry","Sambar","Rava Vadiyalu","Lassi","Tomato Chutney, Ghee + Podi","Sweet Bhoondi"],snacks:["Aloo Samosa (1 Big Pc), Imli Chutney","Lemon Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Phulka","Jeera Rice","White Rice","Paneer Bhurji / Dhaba Style Chicken Curry (NV)","Veg Kurma","Dal Tadka","Thick Curd","Gongura Pickle","Banana Fruit","Milk, Coffee Powder"]},17:{day:"Tue",breakfast:["Methu Vada (2 Pcs)","Carrot Idly","Coconut Chutney","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Masala Omlet","Sprouts (One Cup)"],lunch:["Carrot and Cucumber Salad","Chapathi","Bisibele Bath","White Rice","Carrot Beans Poriyal","Thotakura Pappu","Rasam","Rajma Masala","Curd Vada","Lemon Water with Sabja Seeds","Potato Chips","Dosakaya Chutney, Ghee + Podi"],snacks:["Onion Pakoda","Mint Chutney","Ginger Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Chapathi","White Rice","Mushroom Biryani","Aloo Mutter Curry","Sambar","Thick Curd","Tomato Pickle","Pineapple Fruit","Milk, Coffee Powder"]},18:{day:"Wed",breakfast:["Masala Roast Dosa (2 pcs)","Poha","Coconut Chutney","Tomato Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Onions Salad","Roti","Bhagara Rice","White Rice","Malai Paneer Kofta","Mango Dal","Tomato Rasam","Aloo Green Peas Poriyal","Butter Milk","Fryums (Golden Fingers)","Vankaya Chutney, Ghee + Podi","Jilebi"],snacks:["Dry Maggi","Sauce","Tea, Coffee Powder, Milk"],dinner:["Cucumber Salad","Chapathi","White Rice","Tomato Bath, Coconut Chutney","Tendli Tawa Fry","Snake Gourd Carrot Poriyal","Sambar","Thick Curd","Mango Pickle","Muskmelon Fruit","Milk, Coffee Powder"]},19:{day:"Thu",breakfast:["Poori (3 Pcs)","Black Chana Masala","Shavige Bath","Peanut Chutney","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Boiled Channa with Tomato & Onions","Phulka","Soya Chunks Dum Biryani","White Rice","Veg Do Pyaza","Palak Dal","Sambar","Fryums (Triangle)","Lemon Water with Sabja Seeds","Beerakaya Chutney","Ghee + Podi","Boondi Raitha"],snacks:["Poha Cutlet","Tomato Sauce","Masala Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Roti","Ragi Idly, Groundnut Chutney","White Rice","Arbi ka Gravy (Chama Dumpa)","Carrot Beans Poriyal","Rasam","Thick Curd","Gongura Pickle","Watermelon Fruit","Milk, Coffee Powder"]},20:{day:"Fri",breakfast:["Oats Masoor Dal Chilla","Khara Bath","Roasted Peanut Chutney","Tomato Onion Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlet","Sprouts (One Cup)"],lunch:["Carrot Salad","Chapathi","Tomato Rice","White Rice","Mixed Veg Poriyal","Gutti Vankaya Curry","Methi ki Dal","Sambar","Lassi","Fryums (Onion Rings)","Coriander Chutney, Ghee + Podi","Semiya Payasam"],snacks:["Papdi Chaat","Tea, Coffee Powder, Milk"],dinner:["Onions Salad","Methi Roti (2 Pcs)","White Rice","Andhra Style Chicken Fry (NV) / Kadai Paneer Curry","Pesara Pappu","Tomato Rasam","Thick Curd","Tomato Pickle","Orange Fruit","Milk, Coffee Powder"]},21:{day:"Sat",breakfast:["Onion & Carrot Uttappam (2 pcs)","Coconut Chutney","Pav Bhaji","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Cucumber Salad","Chapathi","White Rice","Chola Curry","Andhra Style Muddha Pappu + Avakaya","Crispy Arbi Fry","Bachala Kura Pulusu","Ghee + Podi","Curd Rice","Papad"],snacks:["Sambar Vada (2 Pcs)","Ginger Tea, Coffee Powder, Milk"],dinner:["Chopped Cabbage and Carrot","Chapathi","Gobhi Manchurian, Fried Rice","White Rice","Soya Chunks Curry","Thick Curd","Sambar","Fruit Custard","Red Chilli Pickle","Milk, Coffee Powder"]},22:{day:"Sun",breakfast:["Aloo Paratha (2 Pcs)","Pongal","Thick Curd","Mango Pickle","Groundnut Chutney","Ghee + Podi","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Onions & Lemon Salad","Phulka","Paneer Dum Veg Biryani","White Rice","Chicken Gravy (NV) / Hyderabadi Mirchi Ka Salan","Onion Raitha","Punjabi Dal Fry","Rasam","Fryums (Golden Fingers)","Lemon Water with Sabja Seeds","Gongura Fresh Chutney","Cup Icecream"],snacks:["Dahi Poori (7 pcs)","Badam Milk, Coffee Powder, Milk"],dinner:["Carrot and Beetroot Salad","Phulka","Set Dosa, Groundnut Chutney","White Rice","Thick Curd","Sambar","Cabbage Deep Fry","Red Lentil Dal","Papaya Fruit","Mango Pickle","Milk, Coffee Powder"]},23:{day:"Mon",breakfast:["Chole Bhature (2 Pcs)","Vangi Bath","Coconut Chutney","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlet","Sprouts (One Cup)"],lunch:["Beetroot and Cucumber Salad","Roti","Tomato Rice","White Rice","Pesara Punugulu Curry","Veg Jalfrezi (Dry)","Dal Fry","Sambar","Rava Vadiyalu","Lassi","Dondakaya Chutney, Ghee + Podi","Bread Halwa"],snacks:["Vada Pav (2 Pcs)","Mint Chutney","Masala Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Roti","Bhagara Rice","White Rice","Methi Malai Paneer / Butter Garlic Chicken Dry (NV)","Tomato Pappu","Rasam","Thick Curd","Banana Fruit","Red Chilli Pickle","Milk, Coffee Powder"]},24:{day:"Tue",breakfast:["Raagi Dosa","Vegetable Rava Upma","Coconut Chutney","Sambar","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)"],lunch:["Carrot & Cucumber Salad","Roti","Bisibele Bath","White Rice","Potato Chips","Rajma Masala","Chukka Kura Pappu","Rasam","Dahi Vada","Lemon Water with Sabja Seeds","Beerakaya Chutney, Ghee + Podi"],snacks:["Veg Puff","Tomato Sauce","Masala Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Phulka","Veg Noodles, Tomato Sauce","White Rice","Egg Bhujji Curry (NV)","Aloo Mutter Curry, Tomato Rasam","Sambar","Thick Curd","Tomato Pickle","Pineapple Fruit","Milk, Coffee Powder"]},25:{day:"Wed",breakfast:["Poori (3 Pcs)","Sewaiyan Bath","Besan Mix Veg Chutney","Dal Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Boiled Egg","Sprouts (One Cup)"],lunch:["Onions & Lemon Salad","Phulka","Bhagara Rice","White Rice","Mughlai Chicken (NV) / Paneer Shahi Kurma","Green Beans Poriyal With Peanuts & Sesame","Tarka Daal","Beetroot Tomato Rasam","Butter Milk","Triangle Fryums","Vankaya Chutney, Ghee + Podi","Gulab Jamun"],snacks:["Rava Bonda (2 Pcs)","Groundnut Chutney","Lemon Tea, Coffee Powder, Milk"],dinner:["Carrot Salad","Chapathi","White Rice","Veg Khichdi, Palli Chutney","Ridge Guard Tawa Fry","Gobi Mutter Curry","Sambar","Thick Curd","Mango Pickle","Muskmelon Fruit","Milk, Coffee Powder"]},26:{day:"Thu",breakfast:["Idli, Vada","Poha","Coconut Chutney","Onion Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Omlette","Sprouts (One Cup)"],lunch:["Cucumber Salad","Chapathi","Mix Veg Pulav","White Rice","Mealmaker Curry","Beetroot Chenna Poriyal","Menthi Kura Pappu","Kadi Pakoda (2 Pcs)","Lemon Water with Sabja Seeds","Papad","Dosakaya Chutney, Ghee+Podi"],snacks:["Masala Vada (2 Pcs)","Groundnut Chutney","Ginger Tea, Coffee Powder, Milk"],dinner:["Beetroot Salad","Phulka","Sooji Upma, Groundnut Chutney","White Rice","Yam ka Gravy (Kanda Dumpa)","Soya Bean Kheema","Pesara Pappu","Thick Curd","Red Chilli Pickle","Watermelon Fruit","Milk, Coffee Powder"]},27:{day:"Fri",breakfast:["Onion & Carrot Uttappam (2 pcs)","Pav Bhaji","Peanut Chutney","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Boiled Egg"],lunch:["Carrot Salad","Roti","Pulihora","White Rice","Mixed Vegetable Poriyal","Gutti Vankaya Curry","Mango Dal","Tomato Rasam","Lassi","Fryums (Onion Rings)","Coriander Chutney, Ghee + Podi","Badusha"],snacks:["Kachori (1 Big Pc)","Imli Chutney, Salted Chilli","Lemon Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Lacha Paratha (2 Pcs)","White Rice","Chetinad Chicken Curry (NV) / Paneer Pepper Masala","Pesara Pappu","Beetroot Tomato Rasam","Thick Curd","Mango Pickle","Orange Fruit","Milk, Coffee Powder"]},28:{day:"Sat",breakfast:["Onion Tomato Atta Dosa (2 pcs)","Vegetable Kitchidi","Coconut Chutney","Khaara Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Egg Burji","Sprouts (One Cup)"],lunch:["Boiled Channa with Tomato & Onions","Chapathi","White Rice","Chola Curry","Andhra Style Muddha Pappu + Avakaya","Crispy Yam Fry","Bachala Kura Pulusu","Ghee + Podi","Curd Rice","Papad"],snacks:["Aloo Samosa (1 Big Pc)","Sauce, Salted Chilli","Ilaichi Tea, Coffee Powder, Milk"],dinner:["Chopped Cabbage and Carrot","Chapathi","Green Peas Mushroom Pulao","White Rice","Veg Kofta","Thick Curd","Dal Maharani","Rasam","Red Chilli Pickle","Fruit Custard","Milk, Coffee Powder"]},29:{day:"Sun",breakfast:["Gobi Paratha (2 Pcs)","Vegetable Rava Upma","Thick Curd","Mango Pickle","Groundnut Chutney, Ghee + Podi","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Egg Burji"],lunch:["Onions & Lemon Salad","Roti","Chicken Dum Biryani (NV) / Paneer Dum Veg Biryani","White Rice","Chicken Gravy (NV) / Hyderabadi Mirchi Ka Salan","Onion Raitha","Punjabi Dal Fry","Rasam","Fryums (Golden Fingers)","Lemon Water with Sabja Seeds","Gongura Fresh Chutney","Cup Icecream"],snacks:["Pani Poori (7 pcs)","Onions","Tea, Coffee Powder, Milk"],dinner:["Carrot and Cucumber Salad","Roti","White Rice","Set Dosa, Groundnut Chutney","Dal Makhani","Cabbage Peas Poriyal","Thick Curd","Sambar","Papaya Fruit","Mango Pickle","Milk, Coffee Powder"]},30:{day:"Mon",breakfast:["Chole Bhature (2 Pcs)","Uggani","Coconut Chutney","Milk Bread + Butter + Jam","Milk, Tea, Coffee Powder","Sprouts (One Cup)","Boiled Egg","Omlet"],lunch:["Beetroot & Cucumber Salad","Phulka","Tomato Rice","White Rice","Pesara Punugulu Curry","Ladies Finger Fry with Ground Nuts","Dal Fry","Sambar","Rava Vadiyalu","Lassi","Tomato Chutney, Ghee + Podi","Sweet Bhoondi"],snacks:["Masala Puri (Bangalore Style)","Masala Tea, Coffee Powder, Milk"],dinner:["Onions & Lemon Salad","Phulka","Jeera Rice","White Rice","Paneer Bhurji / Dhaba Style Chicken Curry (NV)","Veg Kurma","Dal Tadka","Thick Curd","Gongura Pickle","Banana Fruit","Milk, Coffee Powder"]},31:{day:"Tue",breakfast:["Methu Vada (2 Pcs)","Carrot Idly","Coconut Chutney","Sambar","Brown Bread + Butter + Jam","Milk, Tea, Coffee Powder","Masala Omlet","Sprouts (One Cup)"],lunch:["Carrot and Cucumber Salad","Chapathi","Bisibele Bath","White Rice","Carrot Beans Poriyal","Thotakura Pappu","Rasam","Rajma Masala","Curd Vada","Lemon Water with Sabja Seeds","Potato Chips","Dosakaya Chutney, Ghee + Podi"],snacks:["Onion Pakoda","Mint Chutney","Ginger Tea, Coffee Powder, Milk"],dinner:["Beetroot and Cucumber Salad","Chapathi","White Rice","Mushroom Biryani","Aloo Mutter Curry","Sambar","Thick Curd","Tomato Pickle","Pineapple Fruit","Milk, Coffee Powder"]}};
+
+/* ── MEALS CONFIG ────────────────────────────── */
+const MEALS = [
+  {k:'breakfast', lbl:'Breakfast', icon:'🍳', cls:'mb-b', t:'7:30 – 9:00 AM',  s:[7,30],  e:[9,0]},
+  {k:'lunch',     lbl:'Lunch',     icon:'🍛', cls:'mb-l', t:'12:30 – 2:00 PM', s:[12,30], e:[14,0]},
+  {k:'snacks',    lbl:'Snacks',    icon:'☕', cls:'mb-s', t:'4:45 – 6:15 PM',  s:[16,45], e:[18,15]},
+  {k:'dinner',    lbl:'Dinner',    icon:'🍽', cls:'mb-d', t:'7:15 – 9:00 PM',  s:[19,15], e:[21,0]},
+];
+
+/* ── NON-VEG detector ───────────────────────── */
+const isNV = s => /\bchicken\b|\begg\b|\beggs\b|\bomle?tte?\b|\bfish\b|\bmutton\b|\bprawn\b|\(nv\)|\bnv\b/i.test(s);
+
+/* ── TIME UTILS ─────────────────────────────── */
+const now    = () => new Date();
+const toMin  = (h,m) => h*60+m;
+const nowMin = () => { const n=now(); return toMin(n.getHours(),n.getMinutes()); };
+const curMeal = () => MEALS.find(m => { const c=nowMin(); return c>=toMin(...m.s)&&c<=toMin(...m.e); }) || null;
+const nxtMeal = () => MEALS.find(m => toMin(...m.s) > nowMin()) || null;
+const fmtMin  = n  => { const h=Math.floor(n/60),m=n%60; return h?`${h}h ${m}m`:`${m}m`; };
+
+/* ── DATE UTILS ─────────────────────────────── */
+const DNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MNAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const todayDt = (off=0) => { const d=new Date(); d.setDate(d.getDate()+off); return Math.max(1,Math.min(31,d.getDate())); };
+
+/* ── STATE ──────────────────────────────────── */
+let TAB='today', WS=Math.max(1,todayDt(0)-2), FD=todayDt(0);
+
+/* ═══════════════════════════════════════════════
+   COMPONENTS
+═══════════════════════════════════════════════ */
+function itemHTML(txt) {
+  return `<div class="item">
+    <div class="idot"></div>
+    <span class="itxt">${txt}</span>
+    ${isNV(txt) ? '<span class="nv-pill">Non-Veg</span>' : ''}
+  </div>`;
+}
+
+function cardHTML(ml, items, active) {
+  return `<div class="mc${active?' active':''}">
+    <div class="mc-edge"></div>
+    <div class="mc-head">
+      <div class="mc-icon">${ml.icon}</div>
+      <div>
+        <div class="mc-title">${ml.lbl}</div>
+        <div class="mc-time">${ml.t}</div>
+      </div>
+      ${active ? '<span class="live-badge">Live</span>' : ''}
+    </div>
+    <div class="mc-body">${(items||[]).map(itemHTML).join('')}</div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════ */
+function pageGrid(dn, heading) {
+  const d = M[dn];
+  if (!d) return `<div style="text-align:center;padding:64px 0;color:var(--txt3)"><div style="font-size:48px;margin-bottom:12px">📭</div><p style="font-weight:600">No menu data for ${dn} March</p></div>`;
+  const cm = curMeal();
+  return `<div class="sec-hdr"><h2>${heading}</h2><p>${d.day}day · ${dn} March 2026 · VIT-AP Hostel, Amaravati</p></div>
+<div class="div"><span>All Meals</span></div>
+<div class="meal-grid">${MEALS.map(m=>cardHTML(m,d[m.k],cm?.k===m.k)).join('')}</div>`;
+}
+
+function pageFullDay() {
+  const d = M[FD];
+  if (!d) return '';
+  const cm = curMeal();
+  return `<div class="sec-hdr"><h2>Full Day — ${FD} March</h2><p>${d.day}day · 2026 · All four meals at a glance</p></div>
+<div class="div"><span>All Meals</span></div>
+<div class="full-grid">${MEALS.map(m=>cardHTML(m,d[m.k],cm?.k===m.k)).join('')}</div>`;
+}
+
+function pageWeek() {
+  const td = todayDt(0);
+  let rows = '';
+  for (let i=WS; i<=Math.min(WS+6,31); i++) {
+    const d = M[i]; if (!d) continue;
+    const isTod = i===td;
+    rows += `<div class="wc${isTod?' today':''}" onclick="openDay(${i})" style="animation-delay:${(i-WS)*.055}s">
+      <div class="wc-inner">
+        <div class="wdate">
+          <span class="wday-abbr">${d.day}</span>
+          <span class="wday-num">${i}</span>
+        </div>
+        <div class="winfo">
+          <div class="winfo-top">
+            <h3>${d.day}day, ${i} March</h3>
+            ${isTod?'<span class="today-chip">Today</span>':''}
+          </div>
+          <div class="wpills">${MEALS.map(m=>`<span class="wpill">${m.icon} ${(d[m.k]||['—'])[0]}</span>`).join('')}</div>
+        </div>
+        <span class="warrow">›</span>
+      </div>
+    </div>`;
+  }
+  const canPrev = WS>1, canNext = WS+6<31;
+  return `<div class="sec-hdr"><h2>Week View</h2><p>March 2026 · Tap any day to see its full menu</p></div>
+<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+  <button class="btn" onclick="wNav(-7)" style="${canPrev?'':'opacity:.35;pointer-events:none'}">‹ Prev</button>
+  <button class="btn" onclick="wNav(7)"  style="${canNext?'':'opacity:.35;pointer-events:none'}">Next ›</button>
+</div>
+<div class="week-list">${rows}</div>`;
+}
+
+function pageAdmin() {
+  return `<div class="admin-wrap">
+<h2>⚙ Admin Panel</h2>
+<p class="sub">Upload a new Excel file to update the monthly menu data.</p>
+<div class="dropz" onclick="toast('📁 File picker opens here in production')">
+  <div class="di">📊</div>
+  <h3>Upload Menu Excel</h3>
+  <p>Drag &amp; drop .xlsx here · or click to browse</p>
+</div>
+<div class="adm-btns">
+  <button class="gbtn" onclick="toast('✅ Menu updated!')">Save &amp; Update</button>
+  <button class="gbtn g" onclick="toast('📤 Exported successfully!')">Export Current</button>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n">31</div><div class="l">Days Loaded</div></div>
+  <div class="stat"><div class="n">4</div><div class="l">Meal Slots</div></div>
+  <div class="stat"><div class="n">MAR</div><div class="l">Active Month</div></div>
+</div>
+<div class="rules">
+  <h4>📋 Service Instructions</h4>
+  <ul>
+    <li>Thick curd served as per menu — either lunch or dinner.</li>
+    <li>Fresh salad every day as per the menu.</li>
+    <li>Chicken: 150 g after cooking (180 g Sundays), weighed before serving.</li>
+    <li>Paneer: 70 g soft, after cooking, weighed before serving.</li>
+    <li>Roti / Phulka / Chapathi — 100% good-quality Atta only.</li>
+    <li>White Rice (Sona Masuri) — not undercooked, not overcooked.</li>
+    <li>Egg Bhurji: 45 g after cooking, before serving.</li>
+    <li>Fresh juice in Special Menu — minimum 250 ml.</li>
+    <li>Vada / Dosa / Set Dosa: 2 standard pieces; if smaller, serve 3.</li>
+  </ul>
+</div>
+</div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   BANNER
+═══════════════════════════════════════════════ */
+function updateBanner() {
+  const bn = document.getElementById('banner');
+  const lbl = document.getElementById('blbl');
+  const chip = document.getElementById('bchip');
+  const cm = curMeal();
+  if (cm) {
+    bn.className = 'banner';
+    lbl.innerHTML = `${cm.icon} Now Serving — <strong>${cm.lbl}</strong>`;
+    const rem = toMin(...cm.e) - nowMin();
+    chip.textContent = `Closes in ${fmtMin(rem)}`;
+  } else {
+    bn.className = 'banner idle';
+    const nm = nxtMeal();
+    if (nm) {
+      lbl.innerHTML = `⏰ Next up — <strong>${nm.lbl}</strong> at ${nm.s[0]}:${String(nm.s[1]).padStart(2,'0')}`;
+      chip.textContent = `Opens in ${fmtMin(toMin(...nm.s) - nowMin())}`;
+    } else {
+      lbl.innerHTML = '🌙 Done for today — See you tomorrow!';
+      chip.textContent = '';
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   DATE
+═══════════════════════════════════════════════ */
+function updateDate() {
+  const n = new Date();
+  const dn = n.getDate(), dw = DNAMES[n.getDay()];
+  document.getElementById('dNum').textContent  = dn;
+  document.getElementById('dAbbr').textContent = dw.slice(0,3).toUpperCase();
+  document.getElementById('dFull').textContent = `${dw}, ${dn} ${MNAMES[n.getMonth()]} ${n.getFullYear()}`;
+  const cm = curMeal();
+  document.getElementById('dSub').textContent  = cm
+    ? `VIT-AP Hostel · ${cm.icon} ${cm.lbl} is being served now`
+    : 'VIT-AP University Hostel · Amaravati Campus';
+}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function render() {
+  const el = document.getElementById('content');
+  if      (TAB==='today')    el.innerHTML = pageGrid(todayDt(0), "Today's Menu");
+  else if (TAB==='tomorrow') el.innerHTML = pageGrid(todayDt(1), "Tomorrow's Menu");
+  else if (TAB==='fullday')  el.innerHTML = pageFullDay();
+  else if (TAB==='week')     el.innerHTML = pageWeek();
+  else if (TAB==='admin')    el.innerHTML = pageAdmin();
+}
+
+function go(t, btn) {
+  TAB = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.k===t));
+  render();
+}
+
+function openDay(d) {
+  FD = d; TAB = 'fullday';
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.k==='fullday'));
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function wNav(delta) { WS = Math.max(1, Math.min(25, WS+delta)); render(); }
+
+function goAdmin() {
+  TAB = 'admin';
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  render();
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+let _tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(_tt); _tt = setTimeout(() => el.classList.remove('on'), 2800);
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+(function init() {
+  updateDate();
+  updateBanner();
+  render();
+  setInterval(() => { updateDate(); updateBanner(); }, 60000);
+})();
+</script>
+</body>
+</html>
